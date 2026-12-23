@@ -83,6 +83,9 @@ Option C is an experiment. The coil's inductance has to match the stock coil, so
 
 The reader base bolts to the two holes below the entry door in the frame.
 
+## One plate of small parts
+`plates/plate_small-parts_print-1.3mf` has the coil case, servo holder and all the feeder pad parts on one plate. Don't auto-arrange it, because the small parts sit inside the pad frame. The door frames, flaps, grids and grid rings need a plate each.
+
 ## Screws for everything
 - 54 M3 x 16: 30 door frames (including servo holder and reader base), 24 grids
 - 10 M3 x 20: 4 hinges, 4 feeder pad frame, 2 loop feet
