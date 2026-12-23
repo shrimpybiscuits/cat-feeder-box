@@ -1,0 +1,19 @@
+partdown 2
+part "SG90 servo" {
+  color "#3f6fb0"
+  bought
+  mass 9 g
+  designation "SG90 micro servo"
+  // rough: sizes are typical for an SG90, so measure yours. Seen with its shaft toward -Z
+  sketch case_plan on xy(-4.3) { case = rect(12.2, 22.7, center: [0, 5.3]) }
+  case = extrude(case_plan, 22.7)
+  sketch tab_plan on xy { tabs = rect(12.2, 32.2, center: [0, 5.3]) }
+  tabs = extrude(tab_plan, 2.5)
+  sketch boss_plan on xy(-4.3) { boss = circle(d: 11.8) }
+  boss = extrude(boss_plan, 4, down: true)
+  sketch shaft_plan on xy(-8.3) { shaft = circle(d: 4.6) }
+  shaft = extrude(shaft_plan, 3, down: true)
+  screws = hole(tabs.top, at: [[0, -8.6], [0, 19.2]], d: 2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame shaft_end = place(origin: [0, 0, -9.8], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,33 @@
+partdown 2
+part "Ridge head" {
+  material "PETG"
+  color "#d98a5f"
+  made by print(walls: 2, infill: 15, layer: 0.28)
+  or made by print(walls: 2, infill: 15, layer: 0.28), material "PLA"
+
+  param high: length = 50 in 46..110 "Head height"
+  param wide: length = 200 in 120..250 "Ridge width"
+  param wall: length = 1.8 in 1.2..3 "Wall thickness"
+  let foot = high - 42
+  let slope = 21 / 42
+
+  // Full-width ridge that the cat steps over. The top is too narrow to stand on
+  sketch hood_plan on xz {
+    outside_line = polygon([[-28, foot], [28, foot], [7, high], [-7, high]])
+    outline = outside_line
+  }
+  hood = extrude(hood_plan, wide, both: true)
+  sketch inside_plan on xz {
+    hollow = polygon([[-28 + wall * 1.12 + slope * 5, foot - 5 + 0], [28 - wall * 1.12 - slope * 5, foot - 5], [28 - wall * 1.12, foot], [7 - wall * 1.12 + slope * wall, high - wall], [-7 + wall * 1.12 - slope * wall, high - wall], [-28 + wall * 1.12, foot]])
+  }
+  hood_hollow = cut(inside_plan, depth: wide - 2 * wall, both: true)
+
+  // Collar that slides onto the riser
+  sketch collar_plan on xy { outline = rect(56, 64, corner: 3) - rect(52.4, 60.4, corner: 2) }
+  collar = extrude(collar_plan, foot + 1.5)
+
+  sketch screw_plan on yz { low = circle(d: 3.4, center: [0, 3]) }
+  low_screws = cut(screw_plan, depth: 90, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, high], z: [0, 0, 1], x: [1, 0, 0])
+}

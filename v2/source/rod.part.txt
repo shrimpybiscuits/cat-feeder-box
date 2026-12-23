@@ -1,0 +1,12 @@
+partdown 2
+part "Hinge rod" {
+  material "304 stainless"
+  color "#b9bec4"
+  bought
+  designation "3 mm steel rod, cut to {length}"
+  param length: length = 200 in 100..350 "Rod length"
+  param d: length = 3 in 2..4 "Rod diameter"
+  sketch plan on xy { outline = circle(d: d) }
+  rod = extrude(plan, length)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

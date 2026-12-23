@@ -1,0 +1,38 @@
+partdown 2
+part "Reader arch" {
+  material "PETG"
+  color "#d98a5f"
+  made by print(walls: 2, infill: 15, layer: 0.28)
+  or made by print(walls: 2, infill: 15, layer: 0.28), material "PLA"
+
+  param inside_w: length = 140 in 120..200 "Gap the cat walks through"
+  param inside_h: length = 238 in 180..244 "Height of the gap"
+  param leg: length = 14 in 12..24 "Leg width"
+  param deep: length = 62 in 60..70 "Arch depth"
+  param wall: length = 1.8 in 1.2..3 "Wall thickness"
+  let half = inside_w / 2
+
+  // Gate with hollow legs. The coil slides into either leg and can be wedged at any height
+  sketch arch_plan on yz {
+    outer = rect(inside_w + 2 * leg, inside_h + leg + 3, center: [0, (inside_h + leg - 3) / 2], corner: [2, 2, 30, 30])
+    gap = rect(inside_w, inside_h - 8, center: [0, (inside_h + 8) / 2], corner: [2, 2, 22, 22])
+    under = rect(inside_w, 10, center: [0, -5])
+    outline = outer - gap - under
+  }
+  arch = extrude(arch_plan, deep, from: -deep / 2)
+  sketch cavity_plan on yz {
+    left_leg = rect(leg - 2 * wall, inside_h - 32, center: [-half - leg / 2, (inside_h - 32) / 2 + 2])
+    right_leg = rect(leg - 2 * wall, inside_h - 32, center: [half + leg / 2, (inside_h - 32) / 2 + 2])
+    cavities = left_leg + right_leg
+  }
+  cavities = cut(cavity_plan, depth: deep - wall, from: -deep / 2 - 0.01)
+
+  // Fits over the same tongue as the riser, with the same two side screws
+  sketch socket_plan on xy { mouth = rect(52.4, 60.4, corner: 5.2) }
+  socket = cut(socket_plan, depth: 20, both: true)
+  sketch screw_plan on yz { low = circle(d: 3.4, center: [0, 3]) }
+  low_screws = cut(screw_plan, depth: 90, both: true)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-deep / 2, 0, inside_h + 6], z: [-1, 0, 0], x: [0, 1, 0])
+}

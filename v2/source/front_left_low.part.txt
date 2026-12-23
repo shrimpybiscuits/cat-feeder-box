@@ -1,0 +1,87 @@
+partdown 2
+part "Front tile, left low" {
+  material "PETG"
+  color "#5b7fa8"
+  made by print(walls: 3, infill: 30, layer: 0.28)
+  or made by print(walls: 3, infill: 30, layer: 0.28), material "PLA", warning "Prints faster but cracks sooner when hit"
+
+  param wide: length = 195 in 100..268 "Tile width"
+  param high: length = 218.0 in 120..268 "Tile height"
+  param depth: length = 10.0 in 10..20 "Panel thickness"
+  param bar: length = 2.3 in 1.2..4 "Lattice bar width"
+  param edge: length = 2.4 in 2.1..6 "Edge frame width"
+  param cells: count = 4 in 2..8 "Openings along each side"
+  param strip_w: length = 12.7 in 8..20 "Wooden strip width, along the wall"
+  param strip_t: length = 12.7 in 8..20 "Wooden strip thickness, through the wall"
+  param strip_fit: length = 0.6 in 0.2..1.5 "Extra room in the channels"
+  param clip: length = 10.0 in 8..20 "Width of each clip"
+  param clip_wall: length = 3.0 in 1.2..3 "Plastic around the wooden strip"
+  param door_w: length = 210 in 140..240 "Door opening width"
+  param door_h: length = 270 in 200..272 "Door opening height"
+  param sill: length = 40 in 34..60 "Height of the door sill"
+  // Half the width of a clip around the strip. The strip lies on the middle of the seam
+  let around = (strip_w + strip_fit) / 2 + clip_wall
+  let tall = strip_t + strip_fit + 2 * clip_wall
+  let x0 = 0.1
+  let x1 = wide
+  let y0 = 0
+  let y1 = high - 0.1
+  let jamb = wide - door_w / 2
+  let post_x = jamb - 16
+
+  sketch plan on xy {
+    // why: straight bars let the nozzle run long lines
+    sheet = rect(x1 - (x0), y1 - (y0), center: [(x0 + x1) / 2, (y0 + y1) / 2])
+    uprights = repeat(rect(bar, 2 * high), at: row(from: [wide / cells, high / 2], to: [wide - wide / cells, high / 2], count: cells - 1))
+    crossbars = repeat(rect(2 * wide, bar), at: row(from: [wide / 2, high / cells], to: [wide / 2, high - high / cells], count: cells - 1))
+    rim = sheet - offset(sheet, -edge)
+    bolt_pads = repeat(rect(depth, 14), at: [[wide - (depth / 2), high / 8], [wide - (depth / 2), high * 7 / 8]])
+    jamb_bar = rect(wide - (jamb - 4) - (wide - (jamb)), y1 - (sill - edge), center: [(wide - (jamb) + wide - (jamb - 4)) / 2, (sill - edge + y1) / 2])
+    sill_bar = rect(wide - (jamb - 4) - (wide - (wide - x0)), sill - (sill - edge), center: [(wide - (wide - x0) + wide - (jamb - 4)) / 2, (sill - edge + sill) / 2])
+    reader_pad = rect(wide - (wide - 46) - (wide - (wide - 34)), sill - (sill - 18), center: [(wide - (wide - 34) + wide - (wide - 46)) / 2, (sill - 18 + sill) / 2])
+    far_rail = rect(wide - (post_x - around - 0.5) - (wide - (post_x - around + 1.5)), y1 - (y0), center: [(wide - (post_x - around + 1.5) + wide - (post_x - around - 0.5)) / 2, (y0 + y1) / 2])
+    floor_pad = rect(wide - (post_x - 10.0) - (wide - (post_x + 10.0)), 16 - (0), center: [(wide - (post_x + 10.0) + wide - (post_x - 10.0)) / 2, (0 + 16) / 2])
+    foot_bar = rect(wide - (0) - (wide - (jamb)), 6.0 - (0), center: [(wide - (jamb) + wide - (0)) / 2, (0 + 6.0) / 2])
+    side_bar_1 = rect(wide - (0) - (wide - (post_x - around)), high / 4 + 5.0 / 2 - (high / 4 - 5.0 / 2), center: [(wide - (post_x - around) + wide - (0)) / 2, (high / 4 - 5.0 / 2 + high / 4 + 5.0 / 2) / 2])
+    side_bar_2 = rect(wide - (0) - (wide - (post_x - around)), high / 2 + 5.0 / 2 - (high / 2 - 5.0 / 2), center: [(wide - (post_x - around) + wide - (0)) / 2, (high / 2 - 5.0 / 2 + high / 2 + 5.0 / 2) / 2])
+    side_bar_3 = rect(wide - (0) - (wide - (post_x - around)), high * 3 / 4 + 5.0 / 2 - (high * 3 / 4 - 5.0 / 2), center: [(wide - (post_x - around) + wide - (0)) / 2, (high * 3 / 4 - 5.0 / 2 + high * 3 / 4 + 5.0 / 2) / 2])
+    mid_bar = rect(wide - (0) - (wide - (5)), y1 - (y0), center: [(wide - (5) + wide - (0)) / 2, (y0 + y1) / 2])
+    opening = rect(wide - (jamb) - (wide - (wide + 2 * around)), high + 2 * around - (sill), center: [(wide - (wide + 2 * around) + wide - (jamb)) / 2, (sill + high + 2 * around) / 2])
+    outline = ((((uprights + crossbars) & sheet) + rim + bolt_pads) - opening) + jamb_bar + sill_bar + reader_pad + far_rail + floor_pad + foot_bar + side_bar_1 + side_bar_2 + side_bar_3 + mid_bar
+  }
+  tile = extrude(plan, depth)
+
+  // Raised rail beside the post strip
+  sketch post_rail_plan on xy { rail = rect(wide - (post_x - around - 0.5) - (wide - (post_x - around + 1.7)), high - (15), center: [(wide - (post_x - around + 1.7) + wide - (post_x - around - 0.5)) / 2, (15 + high) / 2]) }
+  post_rail = extrude(post_rail_plan, tall)
+
+  // Sloped shoulders where the lattice bars run into the clips, so the clips do not tear off there
+  sketch shoulder_plan_1 on xz(-(high / 4 + 8.0 / 2)) { shoulder = polygon([[wide - (post_x - around + 1 - 0), 0], [wide - (post_x - around + 1 - 0), tall], [wide - (post_x - around + 1 - 3), tall], [wide - (post_x - around + 1 - 50.0), depth], [wide - (post_x - around + 1 - 50.0), 0]]) }
+  shoulder_1 = extrude(shoulder_plan_1, 8.0)
+  sketch shoulder_plan_2 on xz(-(high / 2 + 8.0 / 2)) { shoulder = polygon([[wide - (post_x - around + 1 - 0), 0], [wide - (post_x - around + 1 - 0), tall], [wide - (post_x - around + 1 - 3), tall], [wide - (post_x - around + 1 - 50.0), depth], [wide - (post_x - around + 1 - 50.0), 0]]) }
+  shoulder_2 = extrude(shoulder_plan_2, 8.0)
+  sketch shoulder_plan_3 on xz(-(high * 3 / 4 + 8.0 / 2)) { shoulder = polygon([[wide - (post_x - around + 1 - 0), 0], [wide - (post_x - around + 1 - 0), tall], [wide - (post_x - around + 1 - 3), tall], [wide - (post_x - around + 1 - 50.0), depth], [wide - (post_x - around + 1 - 50.0), 0]]) }
+  shoulder_3 = extrude(shoulder_plan_3, 8.0)
+  // Clips that reach across the seam and close around the strip, taking turns with those of the next tile
+  sketch clip_plan on xy {
+    post_clip_1 = rect(wide - (post_x - around - 0.5) - (wide - (jamb - 1)), high / 4 + clip * 1.2 - (high / 4 - clip * 1.2), center: [(wide - (jamb - 1) + wide - (post_x - around - 0.5)) / 2, (high / 4 - clip * 1.2 + high / 4 + clip * 1.2) / 2])
+    post_clip_2 = rect(wide - (post_x - around - 0.5) - (wide - (jamb - 1)), high / 2 + clip * 1.2 - (high / 2 - clip * 1.2), center: [(wide - (jamb - 1) + wide - (post_x - around - 0.5)) / 2, (high / 2 - clip * 1.2 + high / 2 + clip * 1.2) / 2])
+    post_clip_3 = rect(wide - (post_x - around - 0.5) - (wide - (jamb - 1)), high * 3 / 4 + clip * 1.2 - (high * 3 / 4 - clip * 1.2), center: [(wide - (jamb - 1) + wide - (post_x - around - 0.5)) / 2, (high * 3 / 4 - clip * 1.2 + high * 3 / 4 + clip * 1.2) / 2])
+    post_clip_foot = rect(wide - (post_x - around - 5.0) - (wide - (jamb - 1)), 24.5 + 9 - (24.5 - 9), center: [(wide - (jamb - 1) + wide - (post_x - around - 5.0)) / 2, (24.5 - 9 + 24.5 + 9) / 2])
+    post_clip_seam = rect(wide - (post_x - around - 5.0) - (wide - (jamb - 1)), high - 8 + 7.9 - (high - 8 - 7.9), center: [(wide - (jamb - 1) + wide - (post_x - around - 5.0)) / 2, (high - 8 - 7.9 + high - 8 + 7.9) / 2])
+    clips = post_clip_1 + post_clip_2 + post_clip_3 + post_clip_foot + post_clip_seam
+  }
+  clips = extrude(clip_plan, tall)
+  sketch upright_plan on xz(-(14)) { strips = repeat(rect(strip_w + strip_fit, strip_t + strip_fit), at: [[wide - (post_x), tall / 2]]) }
+  upright_strips = cut(upright_plan, depth: high + 40)
+
+  // M3 bolts
+  sketch reader_plan on xy { hole = circle(d: 3.4, center: [wide - (wide - 40), sill - 12]) }
+  reader_bolt = cut(reader_plan)
+  sketch floor_plan on xy { hole = circle(d: 3.4, center: [wide - (post_x), 7]) }
+  floor_bolt = cut(floor_plan)
+  sketch corner_plan on xy { holes = repeat(circle(d: 3.4), at: [[wide - (depth / 2), high / 8], [wide - (depth / 2), high * 7 / 8]]) }
+  corner_bolts = cut(corner_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [wide - (1.5), high / 2, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Servo horn" {
+  color "#f2f2ee"
+  bought
+  mass 1 g
+  designation ""
+  // rough: a typical one-arm horn, so measure yours
+  param reach: length = 18 in 12..25 "Horn length"
+  sketch plan on xy {
+    arm = slot(from: [0, 0], to: [reach - 2, 0], width: 7, end_width: 4)
+    bore = circle(d: 4.7)
+    outline = arm - bore
+  }
+  arm = extrude(plan, 3, both: true)
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

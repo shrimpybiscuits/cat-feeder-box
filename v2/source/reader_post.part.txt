@@ -1,0 +1,21 @@
+partdown 2
+part "Post head" {
+  material "PETG"
+  color "#d98a5f"
+  made by print(walls: 2, infill: 15, layer: 0.28)
+  or made by print(walls: 2, infill: 15, layer: 0.28), material "PLA"
+
+  param high: length = 50 in 25..110 "Head height"
+  param wall: length = 1.8 in 1.2..3 "Wall thickness"
+
+  // Narrow post that the cat straddles, with the coil lying flat just under the top
+  sketch post_plan on xy { outline = rect(56, 64, corner: 7) }
+  post = extrude(post_plan, high)
+  top_bevel = chamfer(edges(post.top), 5)
+  hollow = shell(open: post.bottom, wall: wall)
+
+  sketch screw_plan on yz { low = circle(d: 3.4, center: [0, 3]) }
+  low_screws = cut(screw_plan, depth: 90, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(post.top, at: [0, 0])
+}

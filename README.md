@@ -1,5 +1,7 @@
 # RFID cat feeder box
 
+> **Newer version:** the bigger box with wooden-strip walls is in [`v2/`](v2/README.md). It is an untested draft. The rest of this page describes the original box.
+
 A 3D-printed enclosure for a Petlibro One RFID feeder. Only the cat wearing the right tag can get in: an RFID reader outside the door unlocks a servo-blocked flap, and the flap always opens freely from the inside.
 
 ![Assembled box](docs/preview.png)
