@@ -1,0 +1,53 @@
+partdown 2
+part "Feeder pad frame" {
+  material "PETG"
+  color "#9aa58c"
+  made by print(walls: 2, infill: 15, layer: 0.28)
+  or made by print(walls: 2, infill: 15, layer: 0.28), material "PLA", warning "Prints faster but cracks sooner when bumped"
+
+  param length: length = 630 in 540..780 "Box length"
+  param depth: length = 10 in 7..14 "Wall thickness"
+  param feeder_w: length = 200 in 200..270 "Feeder opening width"
+  // rough: read off a photo on a 1 cm grid, so check it with a ruler
+  // why: the user measured the pad at 9.7 thick and 180 to 190 wide
+  param pad_long: length = 150 in 60..160 "Reader pad showing in front of the feeder"
+  param pad_wide: length = 190 in 60..194 "Reader pad width"
+  param pad_round: length = 30 in 5..60 "Reader pad corner radius"
+  param pad_room: length = 2 in 0.5..6 "Room around the pad"
+  // rough: a guess until the bowl part is measured
+  param bowl_in: length = 120 in 70..140 "How far the bowl part reaches into the box"
+  // why: just below the 9.7 pad top, so the lip stays clear of the bowl part above it
+  param lip_h: length = 9 in 3..25 "Height of the lip around the pad"
+  param skin: length = 1.12 in 0.84..3 "Thickness of the strip under the pad"
+  param strip: length = 14 in 8..40 "Width of the strip under the pad"
+  let rear = length / 2 - depth - 0.1
+  let nose = length / 2 - bowl_in - pad_long - pad_room
+  let pocket_w = pad_wide + 2 * pad_room
+
+  // Thin strip that the pad rests on, open in the middle
+  sketch strip_plan on xy {
+    pocket = rect(pocket_w, 400, center: [0, nose + 200], corner: pad_round + pad_room)
+    inner = rect(pocket_w - 2 * strip, 400, center: [0, nose + strip + 200], corner: 20)
+    own = rect(400, rear - nose + 20, center: [0, (rear + nose - 20) / 2])
+    tie = rect(pocket_w, 14, center: [0, rear - 7])
+    outline = ((offset(pocket, 2.1) - inner) & own) + tie
+  }
+  floor = extrude(strip_plan, skin)
+
+  // Lip that boxes in the front and sides of the pad
+  sketch lip_plan on xy {
+    pocket = rect(pocket_w, 400, center: [0, nose + 200], corner: pad_round + pad_room)
+    own = rect(400, rear - nose + 20, center: [0, (rear + nose - 20) / 2])
+    lip = (offset(pocket, 2.1) - pocket) & own
+  }
+  pad_lip = extrude(lip_plan, skin + lip_h)
+
+  // Ears that glue flat to the solid feet of the back wall, one each side of the feeder
+  sketch ear_plan on xy { ears = repeat(rect(feeder_w / 2 + 16 - pocket_w / 2, 2.4), at: [[-(feeder_w / 2 + 16 + pocket_w / 2) / 2, rear - 1.2], [(feeder_w / 2 + 16 + pocket_w / 2) / 2, rear - 1.2]]) }
+  ears = extrude(ear_plan, 44)
+  sketch web_plan on yz { web = polygon([[rear - 30, 0], [rear, 0], [rear, 44], [rear - 2, 44], [rear - 30, skin + lip_h]]) }
+  left_web = extrude(web_plan, 2.1, from: -pocket_w / 2 - 2.1)
+  right_web = extrude(web_plan, 2.1, from: pocket_w / 2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, rear - 7, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

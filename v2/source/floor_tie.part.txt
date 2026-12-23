@@ -1,0 +1,26 @@
+partdown 2
+part "Floor tie" {
+  material "PETG"
+  color "#9aa58c"
+  made by print(walls: 2, infill: 15, layer: 0.28)
+  or made by print(walls: 2, infill: 15, layer: 0.28), material "PLA", warning "Prints faster but cracks sooner when bumped"
+
+  param half: length = 195 in 170..225 "Half the box width"
+  param depth: length = 10 in 7..14 "Wall thickness"
+  param foot_y: length = 38.2 in 20..60 "Near side of the wall's foot"
+  param back_y: length = 40.7 in 20..60 "Where it meets the pad frame"
+  let bar = 1.3
+  let front_y = back_y - 14
+
+  // Light ladder on the floor that keeps the middle of the long walls from bowing. Both halves are this one part
+  sketch tie_plan on xy {
+    own = rect(half - depth, 14, center: [(half - depth) / 2, back_y - 7])
+    rails = rect(half - depth, bar, center: [(half - depth) / 2, back_y - bar / 2]) + rect(half - depth, bar, center: [(half - depth) / 2, front_y + bar / 2]) + rect(2, 14, center: [1.05, back_y - 7])
+    slants = stroke([[0, front_y], [26, back_y]], width: bar) + stroke([[26, back_y], [52, front_y]], width: bar) + stroke([[52, front_y], [78, back_y]], width: bar) + stroke([[78, back_y], [104, front_y]], width: bar) + stroke([[104, front_y], [130, back_y]], width: bar) + stroke([[130, back_y], [156, front_y]], width: bar) + stroke([[156, front_y], [182, back_y]], width: bar) + stroke([[182, back_y], [208, front_y]], width: bar)
+    foot = rect(depth + 4, 24, center: [half - depth / 2 - 2, foot_y - 12])
+    outline = rails + (slants & own) + foot
+  }
+  tie = extrude(tie_plan, depth - 0.1)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [half / 2, back_y - 7, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

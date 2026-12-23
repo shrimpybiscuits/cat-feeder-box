@@ -1,0 +1,53 @@
+partdown 2
+part "Side piece, by the bowl" {
+  material "PETG"
+  color "#d9a55b"
+  made by print(walls: 2, infill: 15, layer: 0.28)
+  or made by print(walls: 2, infill: 15, layer: 0.28), material "PLA", warning "Prints faster but cracks sooner when bumped"
+
+  param long: length = 610.0 in 300..800 "Length of the whole panel"
+  param high: length = 430.0 in 300..600 "Height of the whole panel"
+  param depth: length = 10.0 in 7..14 "Wall thickness"
+  param bar: length = 1.7 in 0.8..4 "Grid bar width"
+  param low_bar: length = 0.9 in 0.8..3 "Width of the extra bars near the bowl"
+  param rim: length = 2.5 in 1.2..5 "Edge bar width"
+  param surround: length = 4.0 in 1.2..6 "Width of the bars around the openings"
+  param lap: length = 10.0 in 5..12 "How far each joint reaches past the seam"
+  param pad: length = 7.0 in 5..16 "Width of each joint"
+  param wide_pad: length = 12.0 in 8..24 "Width of the joints in the edge bars"
+  param fit: length = 0.15 in 0.05..0.4 "Room in the joints"
+
+  let px = long / 12
+  let py = high / 9
+  let half = depth / 2
+
+  // Drawn in place in its wall, then trimmed to this piece. Seams run through the middle of the openings
+  sketch grid_plan on xy {
+    own = rect((long / 2) - ((long / 8) + lap + 0.2), 0 - lap - 0.2 - ((-high / 2)), center: [((long / 8) + lap + 0.2 + (long / 2)) / 2, ((-high / 2) + 0 - lap - 0.2) / 2])
+    uprights = rect(8 * px - long / 2 + bar / 2 - (8 * px - long / 2 - bar / 2), 0 - ((-high / 2)), center: [(8 * px - long / 2 - bar / 2 + 8 * px - long / 2 + bar / 2) / 2, ((-high / 2) + 0) / 2]) + rect(9 * px - long / 2 + bar / 2 - (9 * px - long / 2 - bar / 2), 0 - ((-high / 2)), center: [(9 * px - long / 2 - bar / 2 + 9 * px - long / 2 + bar / 2) / 2, ((-high / 2) + 0) / 2]) + rect(10 * px - long / 2 + bar / 2 - (10 * px - long / 2 - bar / 2), 0 - ((-high / 2)), center: [(10 * px - long / 2 - bar / 2 + 10 * px - long / 2 + bar / 2) / 2, ((-high / 2) + 0) / 2]) + rect(11 * px - long / 2 + bar / 2 - (11 * px - long / 2 - bar / 2), 0 - ((-high / 2)), center: [(11 * px - long / 2 - bar / 2 + 11 * px - long / 2 + bar / 2) / 2, ((-high / 2) + 0) / 2])
+    levels = rect((long / 2) - ((long / 8)), 1 * py - high / 2 + bar / 2 - (1 * py - high / 2 - bar / 2), center: [((long / 8) + (long / 2)) / 2, (1 * py - high / 2 - bar / 2 + 1 * py - high / 2 + bar / 2) / 2]) + rect((long / 2) - ((long / 8)), 2 * py - high / 2 + bar / 2 - (2 * py - high / 2 - bar / 2), center: [((long / 8) + (long / 2)) / 2, (2 * py - high / 2 - bar / 2 + 2 * py - high / 2 + bar / 2) / 2]) + rect((long / 2) - ((long / 8)), 3 * py - high / 2 + bar / 2 - (3 * py - high / 2 - bar / 2), center: [((long / 8) + (long / 2)) / 2, (3 * py - high / 2 - bar / 2 + 3 * py - high / 2 + bar / 2) / 2]) + rect((long / 2) - ((long / 8)), 4 * py - high / 2 + bar / 2 - (4 * py - high / 2 - bar / 2), center: [((long / 8) + (long / 2)) / 2, (4 * py - high / 2 - bar / 2 + 4 * py - high / 2 + bar / 2) / 2])
+    edge_bars = rect((long / 2) - ((long / 2) - rim), 0 - ((-high / 2)), center: [((long / 2) - rim + (long / 2)) / 2, ((-high / 2) + 0) / 2]) + rect((long / 2) - ((long / 8)), (-high / 2) + rim - ((-high / 2)), center: [((long / 8) + (long / 2)) / 2, ((-high / 2) + (-high / 2) + rim) / 2])
+    whole = (uprights + levels + edge_bars)
+    outline = (whole & own) + rect(0.22 * long + 4 - (0.22 * long - 4), (-high / 2) + 0.5 - ((-high / 2) - depth + fit), center: [(0.22 * long - 4 + 0.22 * long + 4) / 2, ((-high / 2) - depth + fit + (-high / 2) + 0.5) / 2]) + rect(0.42 * long + 4 - (0.42 * long - 4), (-high / 2) + 0.5 - ((-high / 2) - depth + fit), center: [(0.42 * long - 4 + 0.42 * long + 4) / 2, ((-high / 2) - depth + fit + (-high / 2) + 0.5) / 2]) + rect(long / 2 + depth - fit - (long / 2 - 0.5), -0.38 * high + 4 - (-0.38 * high - 4), center: [(long / 2 - 0.5 + long / 2 + depth - fit) / 2, (-0.38 * high - 4 + -0.38 * high + 4) / 2]) + rect(long / 2 + depth - fit - (long / 2 - 0.5), -0.17 * high + 4 - (-0.17 * high - 4), center: [(long / 2 - 0.5 + long / 2 + depth - fit) / 2, (-0.17 * high - 4 + -0.17 * high + 4) / 2])
+  }
+  grid = extrude(grid_plan, depth)
+
+  // Half-thick pads reach over the seam. This piece has the lower half, and its neighbors have the other
+  sketch pad_plan on xy { pads = rect((long / 8) + lap + 2 - ((long / 8) - lap), (1 * py - high / 2) + pad / 2 - ((1 * py - high / 2) - pad / 2), center: [((long / 8) - lap + (long / 8) + lap + 2) / 2, ((1 * py - high / 2) - pad / 2 + (1 * py - high / 2) + pad / 2) / 2]) + rect((long / 8) + lap + 2 - ((long / 8) - lap), (2 * py - high / 2) + pad / 2 - ((2 * py - high / 2) - pad / 2), center: [((long / 8) - lap + (long / 8) + lap + 2) / 2, ((2 * py - high / 2) - pad / 2 + (2 * py - high / 2) + pad / 2) / 2]) + rect((long / 8) + lap + 2 - ((long / 8) - lap), (3 * py - high / 2) + pad / 2 - ((3 * py - high / 2) - pad / 2), center: [((long / 8) - lap + (long / 8) + lap + 2) / 2, ((3 * py - high / 2) - pad / 2 + (3 * py - high / 2) + pad / 2) / 2]) + rect((long / 8) + lap + 2 - ((long / 8) - lap), (4 * py - high / 2) + pad / 2 - ((4 * py - high / 2) - pad / 2), center: [((long / 8) - lap + (long / 8) + lap + 2) / 2, ((4 * py - high / 2) - pad / 2 + (4 * py - high / 2) + pad / 2) / 2]) + rect((long / 8) + lap + 2 - ((long / 8) - lap), (-high / 2 + wide_pad / 2) + wide_pad / 2 - ((-high / 2 + wide_pad / 2) - wide_pad / 2), center: [((long / 8) - lap + (long / 8) + lap + 2) / 2, ((-high / 2 + wide_pad / 2) - wide_pad / 2 + (-high / 2 + wide_pad / 2) + wide_pad / 2) / 2]) + rect((8 * px - long / 2) + pad / 2 - ((8 * px - long / 2) - pad / 2), lap - (0 - lap - 2), center: [((8 * px - long / 2) - pad / 2 + (8 * px - long / 2) + pad / 2) / 2, (0 - lap - 2 + lap) / 2]) + rect((9 * px - long / 2) + pad / 2 - ((9 * px - long / 2) - pad / 2), lap - (0 - lap - 2), center: [((9 * px - long / 2) - pad / 2 + (9 * px - long / 2) + pad / 2) / 2, (0 - lap - 2 + lap) / 2]) + rect((10 * px - long / 2) + pad / 2 - ((10 * px - long / 2) - pad / 2), lap - (0 - lap - 2), center: [((10 * px - long / 2) - pad / 2 + (10 * px - long / 2) + pad / 2) / 2, (0 - lap - 2 + lap) / 2]) + rect((11 * px - long / 2) + pad / 2 - ((11 * px - long / 2) - pad / 2), lap - (0 - lap - 2), center: [((11 * px - long / 2) - pad / 2 + (11 * px - long / 2) + pad / 2) / 2, (0 - lap - 2 + lap) / 2]) + rect((long / 2 - wide_pad / 2) + wide_pad / 2 - ((long / 2 - wide_pad / 2) - wide_pad / 2), lap - (0 - lap - 2), center: [((long / 2 - wide_pad / 2) - wide_pad / 2 + (long / 2 - wide_pad / 2) + wide_pad / 2) / 2, (0 - lap - 2 + lap) / 2]) }
+  pads = extrude(pad_plan, half - 0.05)
+  // Short pegs drop into the next pad, so the pieces line up while the glue sets
+  sketch peg_plan on xy(half - 0.1) { pegs = repeat(circle(d: 3), at: [[(long / 8) - lap / 2, (1 * py - high / 2)], [(long / 8) - lap / 2, (2 * py - high / 2)], [(long / 8) - lap / 2, (3 * py - high / 2)], [(long / 8) - lap / 2, (4 * py - high / 2)], [(long / 8) - lap / 2, (-high / 2 + wide_pad / 2)], [(8 * px - long / 2), lap / 2], [(9 * px - long / 2), lap / 2], [(10 * px - long / 2), lap / 2], [(11 * px - long / 2), lap / 2], [(long / 2 - wide_pad / 2), lap / 2]]) }
+  pegs = extrude(peg_plan, half - 0.6)
+  sketch socket_plan on xy { holes = repeat(circle(d: 3.4), at: [[(long / 8) + lap / 2, (1 * py - high / 2)], [(long / 8) + lap / 2, (2 * py - high / 2)], [(long / 8) + lap / 2, (3 * py - high / 2)], [(long / 8) + lap / 2, (4 * py - high / 2)], [(long / 8) + lap / 2, (-high / 2 + wide_pad / 2)], [(8 * px - long / 2), 0 - lap / 2], [(9 * px - long / 2), 0 - lap / 2], [(10 * px - long / 2), 0 - lap / 2], [(11 * px - long / 2), 0 - lap / 2], [(long / 2 - wide_pad / 2), 0 - lap / 2]]) }
+  peg_holes = cut(socket_plan)
+
+  // Extra low bars halve the openings here, to keep paws away from the bowl
+  sketch fine_plan on xy {
+    own = rect((long / 2) - ((long / 8) + 11), 0 - 11 - ((-high / 2)), center: [((long / 8) + 11 + (long / 2)) / 2, ((-high / 2) + 0 - 11) / 2])
+    fine = (rect(8.5 * px - long / 2 + low_bar / 2 - (8.5 * px - long / 2 - low_bar / 2), 0 - ((-high / 2)), center: [(8.5 * px - long / 2 - low_bar / 2 + 8.5 * px - long / 2 + low_bar / 2) / 2, ((-high / 2) + 0) / 2]) + rect(9.5 * px - long / 2 + low_bar / 2 - (9.5 * px - long / 2 - low_bar / 2), 0 - ((-high / 2)), center: [(9.5 * px - long / 2 - low_bar / 2 + 9.5 * px - long / 2 + low_bar / 2) / 2, ((-high / 2) + 0) / 2]) + rect(10.5 * px - long / 2 + low_bar / 2 - (10.5 * px - long / 2 - low_bar / 2), 0 - ((-high / 2)), center: [(10.5 * px - long / 2 - low_bar / 2 + 10.5 * px - long / 2 + low_bar / 2) / 2, ((-high / 2) + 0) / 2]) + rect(11.5 * px - long / 2 + low_bar / 2 - (11.5 * px - long / 2 - low_bar / 2), 0 - ((-high / 2)), center: [(11.5 * px - long / 2 - low_bar / 2 + 11.5 * px - long / 2 + low_bar / 2) / 2, ((-high / 2) + 0) / 2]) + rect((long / 2) - ((long / 8)), 0.5 * py - high / 2 + low_bar / 2 - (0.5 * py - high / 2 - low_bar / 2), center: [((long / 8) + (long / 2)) / 2, (0.5 * py - high / 2 - low_bar / 2 + 0.5 * py - high / 2 + low_bar / 2) / 2]) + rect((long / 2) - ((long / 8)), 1.5 * py - high / 2 + low_bar / 2 - (1.5 * py - high / 2 - low_bar / 2), center: [((long / 8) + (long / 2)) / 2, (1.5 * py - high / 2 - low_bar / 2 + 1.5 * py - high / 2 + low_bar / 2) / 2]) + rect((long / 2) - ((long / 8)), 2.5 * py - high / 2 + low_bar / 2 - (2.5 * py - high / 2 - low_bar / 2), center: [((long / 8) + (long / 2)) / 2, (2.5 * py - high / 2 - low_bar / 2 + 2.5 * py - high / 2 + low_bar / 2) / 2]) + rect((long / 2) - ((long / 8)), 3.5 * py - high / 2 + low_bar / 2 - (3.5 * py - high / 2 - low_bar / 2), center: [((long / 8) + (long / 2)) / 2, (3.5 * py - high / 2 - low_bar / 2 + 3.5 * py - high / 2 + low_bar / 2) / 2]) + rect((long / 8) + 11 + low_bar - ((long / 8) + 11), 0 - ((-high / 2)), center: [((long / 8) + 11 + (long / 8) + 11 + low_bar) / 2, ((-high / 2) + 0) / 2]) + rect((long / 2) - ((long / 8)), 0 - 11 - (0 - 11 - low_bar), center: [((long / 8) + (long / 2)) / 2, (0 - 11 - low_bar + 0 - 11) / 2])) & own
+  }
+  fine_grid = extrude(fine_plan, half)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [((long / 8) + (long / 2)) / 2, ((-high / 2) + 0) / 2, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

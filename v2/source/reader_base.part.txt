@@ -18,10 +18,10 @@ part "Reader base" {
   }
   floor = extrude(floor_plan, plate)
 
-  // Bolts to the front wall. It stands above the sill so the flap cannot swing out into the reader
-  sketch back_plan on yz { outline = rect(wide, sill + 8, center: [0, (sill + 8) / 2]) }
+  // Screws to the front wall, just below the sill
+  sketch back_plan on yz { outline = rect(wide, sill - 1, center: [0, (sill - 1) / 2]) }
   back = extrude(back_plan, plate)
-  sketch gusset_plan on xz { side = polygon([[0, 0], [24, 0], [0, sill - 20]]) }
+  sketch gusset_plan on xz { side = polygon([[0, 0], [24, 0], [0, sill - 8]]) }
   left_gusset = extrude(gusset_plan, 2.4, from: wide / 2 - 2.4)
   right_gusset = extrude(gusset_plan, 2.4, from: -wide / 2)
   sketch bolt_plan on yz { bolts = repeat(circle(d: 3.4), at: [[-40, sill - 12], [40, sill - 12]]) }

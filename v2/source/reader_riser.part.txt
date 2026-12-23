@@ -21,11 +21,9 @@ part "Reader riser" {
 
   // Socket that fits over the tongue below, with a sloped roof that prints without support
   sketch socket_plan on xy { mouth = rect(52.4, 60.4, corner: 5.2) }
-  socket = cut(socket_plan, depth: 6.6, both: true)
-  sketch slope_low on xy(3.3) { mouth = rect(52.4, 60.4, corner: 5.2) }
-  sketch slope_mid on xy(6.5) { mouth = rect(52.4, 60.4, corner: 5.2) }
-  sketch slope_high on xy(9) { throat = rect(47.9, 55.9, corner: 3) }
-  socket_mouth = cut(loft: [slope_low, slope_mid])
+  socket = cut(socket_plan, depth: 2 * (high - 6), both: true)
+  sketch slope_mid on xy(high - 6.1) { mouth = rect(52.4, 60.4, corner: 5.2) }
+  sketch slope_high on xy(high - 2.5) { throat = rect(47.9, 55.9, corner: 3) }
   socket_roof = cut(loft: [slope_mid, slope_high])
 
   // One M3 screw each side locks it, so it can come off again

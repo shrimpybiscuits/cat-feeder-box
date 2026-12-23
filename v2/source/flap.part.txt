@@ -2,102 +2,65 @@ partdown 2
 part "Door flap" {
   material "PETG"
   color "#e0b04a"
-  made by print(walls: 3, infill: 15, layer: 0.28)
-  or made by print(walls: 3, infill: 15, layer: 0.28), material "PLA", warning "Prints faster but cracks sooner when hit"
+  made by print(walls: 2, infill: 15, layer: 0.28)
+  or made by print(walls: 2, infill: 15, layer: 0.28), material "PLA", warning "Prints faster but cracks sooner when bumped"
 
   param door_w: length = 210 in 140..240 "Door opening width"
   param door_h: length = 270 in 200..272 "Door opening height"
-  param skin: length = 1.12 in 0.8..3 "Skin thickness"
-  param rib: length = 2.5 in 1.2..4 "Rib width"
-  param rib_high: length = 10 in 4..16 "Height of the ribs in the middle"
-  param edge_high: length = 4 in 4..16 "Height of the side and bottom edges"
+  param skin: length = 0.84 in 0.56..3 "Skin thickness"
+  param rib: length = 1.7 in 0.8..4 "Rib width"
+  param rib_high: length = 8 in 4..12 "Height of the ribs in the middle"
+  param inset: length = 7 in 1..20 "How far the taller ribs stop short of the edges"
+  param edge_high: length = 4 in 4..12 "Height of the edges"
   param side_gap: length = 2 in 1..5 "Gap at each side"
   param floor_gap: length = 2 in 1..6 "Gap above the sill"
-  param bumper: length = 10.4 in 0.3..16 "Extra height where the lock presses"
+  param lock_pad: length = 6.2 in 4..12 "Height of the pads where the lock presses"
   let reach = door_h - 6 - floor_gap
   let across = door_w - 2 * side_gap
   let tall = reach - 5
 
-  // Closed skin, so no paw goes through the moving door
+  // Closed skin, so no claw can hook the door and pull it open
   sketch skin_plan on xy { sheet = rect(across, tall, center: [across / 2, tall / 2]) }
   skin_sheet = extrude(skin_plan, skin)
 
-  // Ribs on the inside keep the thin skin flat
+  // Thin crossed ribs keep the skin flat
   sketch rib_plan on xy {
     sheet = rect(across, tall, center: [across / 2, tall / 2])
-    rim = sheet - offset(sheet, -3.5)
+    rim = sheet - offset(sheet, -3)
     rising = stroke([[-across, -tall], [across * 2, tall * 2]], width: rib)
     falling = stroke([[-across, tall * 2], [across * 2, -tall]], width: rib)
     net = repeat(rising + falling, at: row(from: [-across * 2 / 3, 0], to: [across * 2 / 3, 0], count: 5))
-    ribs = (net & sheet) + rim
+    top_bar = rect(across, 5, center: [across / 2, tall - 2.5])
+    ribs = (net & sheet) + rim + top_bar
   }
   ribs = extrude(rib_plan, 4)
-  // Taller toward the middle for stiffness, in steps down to low edges that close against the stops
-  let step = (rib_high - 4) / 4
-  sketch rib_plan_1 on xy {
-    middle = rect(across - 2 * 5.5, tall - 14 - 0.0, center: [across / 2, tall / 2 - 1.5])
-    rising_1 = stroke([[-across, -tall], [across * 2, tall * 2]], width: rib)
-    falling_1 = stroke([[-across, tall * 2], [across * 2, -tall]], width: rib)
-    net_1 = repeat(rising_1 + falling_1, at: row(from: [-across * 2 / 3, 0], to: [across * 2 / 3, 0], count: 5))
-    ribs_1 = net_1 & middle
+  // Taller in the middle for stiffness. The low edges of the exit flap close against the lip
+  sketch tall_plan on xy {
+    middle = rect(across - 2 * inset, tall - 8 - inset, center: [across / 2, inset + (tall - 8 - inset) / 2])
+    rising_tall = stroke([[-across, -tall], [across * 2, tall * 2]], width: rib)
+    falling_tall = stroke([[-across, tall * 2], [across * 2, -tall]], width: rib)
+    net_tall = repeat(rising_tall + falling_tall, at: row(from: [-across * 2 / 3, 0], to: [across * 2 / 3, 0], count: 5))
+    tall_net = net_tall & middle
   }
-  tall_ribs_1 = extrude(rib_plan_1, 4 + step * 1)
-  sketch rib_plan_2 on xy {
-    middle = rect(across - 2 * 8.0, tall - 14 - 5.0, center: [across / 2, tall / 2 - 1.5])
-    rising_2 = stroke([[-across, -tall], [across * 2, tall * 2]], width: rib)
-    falling_2 = stroke([[-across, tall * 2], [across * 2, -tall]], width: rib)
-    net_2 = repeat(rising_2 + falling_2, at: row(from: [-across * 2 / 3, 0], to: [across * 2 / 3, 0], count: 5))
-    ribs_2 = net_2 & middle
-  }
-  tall_ribs_2 = extrude(rib_plan_2, 4 + step * 2)
-  sketch rib_plan_3 on xy {
-    middle = rect(across - 2 * 10.5, tall - 14 - 10.0, center: [across / 2, tall / 2 - 1.5])
-    rising_3 = stroke([[-across, -tall], [across * 2, tall * 2]], width: rib)
-    falling_3 = stroke([[-across, tall * 2], [across * 2, -tall]], width: rib)
-    net_3 = repeat(rising_3 + falling_3, at: row(from: [-across * 2 / 3, 0], to: [across * 2 / 3, 0], count: 5))
-    ribs_3 = net_3 & middle
-  }
-  tall_ribs_3 = extrude(rib_plan_3, 4 + step * 3)
-  sketch rib_plan_4 on xy {
-    middle = rect(across - 2 * 13.0, tall - 14 - 15.0, center: [across / 2, tall / 2 - 1.5])
-    rising_4 = stroke([[-across, -tall], [across * 2, tall * 2]], width: rib)
-    falling_4 = stroke([[-across, tall * 2], [across * 2, -tall]], width: rib)
-    net_4 = repeat(rising_4 + falling_4, at: row(from: [-across * 2 / 3, 0], to: [across * 2 / 3, 0], count: 5))
-    ribs_4 = net_4 & middle
-  }
-  tall_ribs_4 = extrude(rib_plan_4, 4 + step * 4)
-
-  // The entry flap has nothing to close against at its edges, so they can be tall too and resist twisting
-  sketch tall_rim_plan on xy {
-    left_edge = rect(3.4, tall - 12, center: [3.4 / 2, tall / 2 - 6])
-    right_edge = rect(3.4, tall - 12, center: [across - 3.4 / 2, tall / 2 - 6])
-    low_edge = rect(across, 3.4, center: [across / 2, 3.4 / 2])
-    high_edge = rect(across, 3.4, center: [across / 2, tall - 14])
-    frame_ribs = left_edge + right_edge + low_edge + high_edge
-  }
-  tall_rim = extrude(tall_rim_plan, edge_high)
+  tall_ribs = extrude(tall_plan, rib_high)
+  sketch edge_plan on xy { edges_high = (rect(across, tall - 8, center: [across / 2, tall / 2 - 4]) - rect(across - 5, tall - 13, center: [across / 2, tall / 2 - 4])) }
+  tall_edge = extrude(edge_plan, edge_high)
 
   // Pads that the servo horn catches when it is locked
-  sketch pad_plan on xy { pads = repeat(rect(12, 24), at: [[6, 13], [across - 6, 13]]) }
-  lock_pads = extrude(pad_plan, 4 + bumper)
+  sketch pad_plan on xy { pads = repeat(rect(12, 22), at: [[6, 13], [across - 6, 13]]) }
+  lock_pads = extrude(pad_plan, lock_pad)
 
-  // Three knuckles turn on the hinge rod
+  // A knuckle at each end turns on one M3 screw, put in from the middle of the door
   sketch knuckle_plan on yz {
-    barrel = circle(d: 7, center: [reach, 3.5])
-    web = polygon([[tall - 8, 0], [reach, 0], [reach, 7], [reach - 2, 7], [tall - 8, 4]])
+    barrel = circle(d: 6.4, center: [reach, 2.7]) & rect(12, 12, center: [reach, 6])
+    web = polygon([[tall - 14, 0], [reach + 1.7, 0], [reach + 3.2, 2.7], [reach, 5.9], [tall - 6, 7.6], [tall - 14, 7.6]])
     outline = barrel + web
   }
-  first_knuckle = extrude(knuckle_plan, 24)
-  middle_knuckle = extrude(knuckle_plan, 24, from: across / 2 - 12)
-  last_knuckle = extrude(knuckle_plan, 24, from: across - 24)
-  // Sloped roots spread the pull of each knuckle into the ribs
-  sketch root_plan on yz(7) { root = polygon([[tall - 50, 0], [reach - 4, 0], [reach - 3, 7], [tall - 14, 10], [tall - 26, 10], [tall - 50, 4]]) }
-  first_root = extrude(root_plan, 17)
-  middle_root = extrude(root_plan, 24, from: across / 2 - 12 - 7)
-  last_root = extrude(root_plan, 17, from: across - 24 - 7)
-  sketch bore_plan on yz { bore = circle(d: 3.8, center: [reach, 3.5]) }
-  rod_bore = cut(bore_plan)
+  first_knuckle = extrude(knuckle_plan, 8)
+  last_knuckle = extrude(knuckle_plan, 8, from: across - 8)
+  sketch bore_plan on yz { bore = circle(d: 3.4, center: [reach, 2.7]) }
+  screw_bore = cut(bore_plan)
 
-  frame hinge = place(origin: [0, reach, 3.5], z: [1, 0, 0], x: [0, 0, 1])
+  frame hinge = place(origin: [0, reach, 2.7], z: [1, 0, 0], x: [0, 0, 1])
   frame print_bed = place(origin: [across / 2, tall / 2, 0], z: [0, 0, -1], x: [1, 0, 0])
 }
